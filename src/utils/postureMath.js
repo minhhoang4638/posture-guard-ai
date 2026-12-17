@@ -1,21 +1,13 @@
+import { getBodyMetrics } from "./calibration";
+
 export function getDistance(p1, p2) {
   return Math.hypot(p1.x - p2.x, p1.y - p2.y);
 }
 
-export function analyzePosture(landmarks) {
-  const nose = landmarks?.[0];
-  const leftShoulder = landmarks?.[11];
-  const rightShoulder = landmarks?.[12];
+export function analyzePosture(landmarks, baseline = null) {
+  const metrics = getBodyMetrics(landmarks);
 
-
-  if (
-    !nose ||
-    !leftShoulder ||
-    !rightShoulder ||
-    (nose.visibility ?? 1) < 0.6 ||
-    (leftShoulder.visibility ?? 1) < 0.6 ||
-    (rightShoulder.visibility ?? 1) < 0.6
-  ) {
+  if (!metrics) {
     return {
       status: "unknown",
       message: "Chưa nhận diện được",
@@ -23,20 +15,34 @@ export function analyzePosture(landmarks) {
     };
   }
 
-  const shoulderWidth = Math.abs(
-    leftShoulder.x - rightShoulder.x
-  );
+  const { shoulderWidth, shoulderTilt, headDistance } = metrics;
 
-  const shoulderTilt = Math.abs(
-    leftShoulder.y - rightShoulder.y
-  );
+  // Ngưỡng mặc định
+  let widthLimit = 0.55;
+  let tiltLimit = 0.06;
+  let headLimit = 0.18;
+  let referenceTilt = 0;
 
-  const midShoulderY =
-    (leftShoulder.y + rightShoulder.y) / 2;
+  // Ngưỡng cá nhân hóa
+  if (
+    baseline &&
+    Number.isFinite(baseline.shoulderWidth) &&
+    Number.isFinite(baseline.shoulderTilt) &&
+    Number.isFinite(baseline.headDistance) &&
+    baseline.shoulderWidth > 0 &&
+    baseline.headDistance > 0
+  ) {
+    widthLimit = baseline.shoulderWidth * 1.25;
 
-  const headDistance = midShoulderY - nose.y;
+    tiltLimit = 0.05;
 
-  if (shoulderWidth > 0.55) {
+    headLimit = baseline.headDistance * 0.8;
+
+    referenceTilt = baseline.shoulderTilt;
+  }
+
+  // Kiểm tra khoảng cách
+  if (shoulderWidth > widthLimit) {
     return {
       status: "too_close",
       message: "Ngồi quá gần!",
@@ -44,8 +50,8 @@ export function analyzePosture(landmarks) {
     };
   }
 
- 
-  if (shoulderTilt > 0.06) {
+  // Kiểm tra độ nghiêng vai
+  if (Math.abs(shoulderTilt - referenceTilt) > tiltLimit) {
     return {
       status: "tilted",
       message: "Bạn đang nghiêng người!",
@@ -53,8 +59,8 @@ export function analyzePosture(landmarks) {
     };
   }
 
-  
-  if (headDistance < 0.18) {
+  // Kiểm tra cúi đầu
+  if (headDistance < headLimit) {
     return {
       status: "slouching",
       message: "Có dấu hiệu cúi đầu!",

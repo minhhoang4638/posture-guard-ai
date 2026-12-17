@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from "react";
+import { getBodyMetrics } from "../utils/calibration";
 import {
   FilesetResolver,
   PoseLandmarker,
+  DrawingUtils,
 } from "@mediapipe/tasks-vision";
 
 import { analyzePosture } from "../utils/postureMath";
+import { drawSkeleton } from "../utils/drawSkeleton";
+
 import { CameraOff } from "lucide-react";
 
 export default function WebcamMonitor({
   isRunning,
   onPostureChange,
+  baselineRef,
+  calibrationSamples,
 }) {
+
   const videoRef = useRef(null);
+  const canvasRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,21 +31,31 @@ export default function WebcamMonitor({
     let landmarker = null;
     let animationId = null;
     let cancelled = false;
+
     let lastTime = -Infinity;
     let lastVideoTime = -1;
 
     const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
 
+    const drawingUtils = new DrawingUtils(ctx);
+
+   
     function cleanup() {
       if (animationId !== null) {
         cancelAnimationFrame(animationId);
       }
 
       if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
+
+        stream = null;
       }
 
-      if (video && video.srcObject === stream) {
+      if (video) {
         video.srcObject = null;
       }
 
@@ -45,8 +63,11 @@ export default function WebcamMonitor({
         landmarker.close();
         landmarker = null;
       }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
 
+   
     function handleError(err) {
       if (cancelled) return;
 
@@ -57,9 +78,9 @@ export default function WebcamMonitor({
       setLoading(false);
 
       if (err.name === "NotAllowedError") {
-        setError("Bạn cần cấp quyền sử dụng camera.");
+        setError("Bạn cần cấp quyền camera.");
       } else if (err.name === "NotFoundError") {
-        setError("Không tìm thấy camera trên thiết bị.");
+        setError("Không tìm thấy camera.");
       } else {
         setError("Không thể khởi động camera hoặc AI.");
       }
@@ -71,6 +92,7 @@ export default function WebcamMonitor({
       });
     }
 
+   
     function detectPose() {
       if (cancelled || !landmarker || !video) return;
 
@@ -79,20 +101,70 @@ export default function WebcamMonitor({
 
         if (
           video.readyState >= 2 &&
-          now - lastTime >= 200 &&
+          now - lastTime >= 100 &&
           video.currentTime !== lastVideoTime
         ) {
+          
+          if (
+            canvas.width !== video.videoWidth ||
+            canvas.height !== video.videoHeight
+          ) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+          }
+
+         
           const result = landmarker.detectForVideo(
             video,
             now
           );
 
-          if (result.landmarks?.length > 0) {
-            const posture = analyzePosture(
-              result.landmarks[0]
-            );
+        
+          ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
 
+          if (result.landmarks?.length > 0) {
+            const landmarks = result.landmarks[0];
+
+           
+const isCalibrating =
+  calibrationSamples.current !== null;
+
+
+if (isCalibrating) {
+  const metrics = getBodyMetrics(landmarks);
+
+  if (
+    metrics &&
+    metrics.shoulderWidth > 0 &&
+    metrics.headDistance > 0
+  ) {
+    calibrationSamples.current.push(metrics);
+  }
+}
+
+
+const posture = isCalibrating
+  ? {
+      status: "unknown",
+      message: "Đang hiệu chỉnh...",
+      advice: "Hãy giữ tư thế ngồi ổn định.",
+    }
+  : analyzePosture(landmarks, baselineRef.current);
+
+            
             onPostureChange(posture);
+
+            
+            drawSkeleton(
+              drawingUtils,
+              landmarks,
+              posture.status
+            );
           } else {
             onPostureChange({
               status: "unknown",
@@ -111,6 +183,7 @@ export default function WebcamMonitor({
       }
     }
 
+    
     async function initializeAI() {
       try {
         setLoading(true);
@@ -132,7 +205,7 @@ export default function WebcamMonitor({
             {
               baseOptions: {
                 modelAssetPath: modelPath,
-                delegate,
+                delegate: delegate,
               },
               runningMode: "VIDEO",
               numPoses: 1,
@@ -140,6 +213,7 @@ export default function WebcamMonitor({
           );
         }
 
+        
         try {
           landmarker = await createModel("GPU");
         } catch {
@@ -149,10 +223,11 @@ export default function WebcamMonitor({
         }
 
         if (cancelled) {
-          cleanup();
+          landmarker.close();
           return;
         }
 
+        
         stream =
           await navigator.mediaDevices.getUserMedia({
             video: {
@@ -164,7 +239,10 @@ export default function WebcamMonitor({
           });
 
         if (cancelled) {
-          cleanup();
+          stream.getTracks().forEach((track) => {
+            track.stop();
+          });
+
           return;
         }
 
@@ -187,8 +265,14 @@ export default function WebcamMonitor({
     return () => {
       cancelled = true;
       cleanup();
+      drawingUtils.close();
     };
-  }, [isRunning, onPostureChange]);
+  }, [
+  isRunning,
+  onPostureChange,
+  baselineRef,
+  calibrationSamples,
+]);
 
   return (
     <div className="camera-box">
@@ -198,6 +282,11 @@ export default function WebcamMonitor({
         muted
         playsInline
         className="camera-video"
+      />
+
+      <canvas
+        ref={canvasRef}
+        className="camera-canvas"
       />
 
       {!isRunning && (
