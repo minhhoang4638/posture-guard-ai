@@ -1,0 +1,397 @@
+
+
+:root {
+  --bg-color: #f4f7fc;
+  --card-color: #ffffff;
+  --text-color: #172033;
+  --secondary-text: #64748b;
+  --border-color: #e2e8f0;
+  --primary-color: #2563eb;
+  --secondary-bg: #f1f5f9;
+}
+
+
+[data-theme="dark"] {
+  --bg-color: #0f172a;
+  --card-color: #1e293b;
+  --text-color: #f1f5f9;
+  --secondary-text: #cbd5e1;
+  --border-color: #334155;
+  --primary-color: #60a5fa;
+  --secondary-bg: #334155;
+
+  color-scheme: dark;
+}
+
+
+
+html,
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+
+
+.header {
+  border-bottom-color: var(--border-color);
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+
+  background: var(--card-color);
+  color: var(--text-color);
+
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--secondary-bg);
+  transform: rotate(15deg);
+}
+
+[data-theme="dark"] .theme-toggle {
+  color: #facc15;
+}
+
+
+
+.logo h2 {
+  color: var(--text-color);
+}
+
+.logo span,
+.hero h1 span {
+  color: var(--primary-color);
+}
+
+.hero h1 {
+  color: var(--text-color);
+}
+
+.hero p {
+  color: var(--secondary-text);
+}
+
+
+
+.camera-card,
+.status-card,
+.tips-card,
+.stat-card,
+.history-card,
+.chart-card {
+  background: var(--card-color);
+  border-color: var(--border-color);
+
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.25s ease;
+}
+
+.card-title h3 {
+  color: var(--text-color);
+}
+
+.card-title svg {
+  color: var(--primary-color);
+}
+
+.stat-card p,
+.tips-card li {
+  color: var(--secondary-text);
+}
+
+
+
+[data-theme="dark"] .green-text {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .red-text {
+  color: #f87171;
+}
+
+[data-theme="dark"] .purple-text {
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .blue-icon {
+  background: #1e3a5f;
+}
+
+[data-theme="dark"] .green-icon {
+  background: #14532d;
+}
+
+[data-theme="dark"] .red-icon {
+  background: #58242c;
+}
+
+[data-theme="dark"] .purple-icon {
+  background: #44306e;
+}
+
+[data-theme="dark"] .score-bar {
+  background: #43365e;
+}
+
+
+
+[data-theme="dark"] .good {
+  background: #103d36;
+  color: #86efac;
+  border-color: #166534;
+}
+
+[data-theme="dark"] .bad {
+  background: #502335;
+  color: #fda4af;
+  border-color: #9f1239;
+}
+
+[data-theme="dark"] .unknown {
+  background: #172e52;
+  color: #93c5fd;
+  border-color: #1e40af;
+}
+
+
+
+[data-theme="dark"] .reset-btn,
+[data-theme="dark"] .voice-off {
+  background: #334155;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .reset-btn:hover,
+[data-theme="dark"] .voice-off:hover {
+  background: #475569;
+}
+
+[data-theme="dark"] .voice-on {
+  background: #103d36;
+  color: #86efac;
+  border-color: #166534;
+}
+
+[data-theme="dark"] .stop,
+[data-theme="dark"] .clear-btn {
+  background: #502335;
+  color: #fda4af;
+}
+
+[data-theme="dark"] .save-btn:disabled {
+  background: #334155;
+  color: #94a3b8;
+}
+
+
+
+[data-theme="dark"] .privacy {
+  background: #103d36;
+  color: #86efac;
+}
+
+
+
+[data-theme="dark"] .calibration-panel {
+  background: #172e52;
+  border-color: #334e78;
+}
+
+[data-theme="dark"] .calibration-status strong {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .calibration-panel p {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .calibrated {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .not-calibrated {
+  background: #50350f;
+  color: #fde68a;
+}
+
+[data-theme="dark"] .calibration-btn:disabled {
+  background: #334155;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .clear-calibration-btn {
+  color: #cbd5e1;
+}
+
+
+
+.history-table th {
+  background: var(--secondary-bg);
+  color: var(--text-color);
+}
+
+.history-table td {
+  border-bottom-color: var(--border-color);
+}
+
+[data-theme="dark"] .history-table tbody tr:hover {
+  background: #334155;
+}
+
+[data-theme="dark"] .score-good {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .score-bad {
+  background: #502335;
+  color: #fda4af;
+}
+
+.empty-history {
+  color: var(--secondary-text);
+}
+
+
+
+.chart-summary p,
+.chart-label,
+.chart-legend {
+  color: var(--secondary-text);
+}
+
+.chart-summary h2 {
+  color: var(--primary-color);
+}
+
+.chart-track {
+  background: var(--secondary-bg);
+}
+
+.chart-score {
+  color: var(--text-color);
+}
+
+
+footer {
+  color: var(--secondary-text);
+}
+
+
+
+@media (max-width: 600px) {
+  .app .header {
+    justify-content: space-between;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .logo h2 {
+    font-size: 20px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+}
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+
+  padding: 5px;
+  border-radius: 14px;
+}
+
+.language-switch button {
+  width: 44px;
+  height: 34px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: transparent;
+  color: var(--secondary-text);
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.language-switch button:hover {
+  background: var(--secondary-bg);
+}
+
+.language-switch button.language-active {
+  background: #2563eb;
+  color: white;
+
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+}
+
+[data-theme="dark"] .language-switch {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .language-active {
+  background: #2563eb;
+  color: white;
+}
+
+@media (max-width: 850px) {
+  .header-actions .privacy {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .app .header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .header-actions {
+    justify-content: center;
+  }
+
+  .language-switch button {
+    width: 40px;
+    height: 32px;
+  }
+}

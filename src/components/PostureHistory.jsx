@@ -1,16 +1,31 @@
 import { History, Trash2 } from "lucide-react";
 
+import { translations } from "../utils/translations";
+
 export default function PostureHistory({
   history,
   onClear,
   formatTime,
+  language = "vi",
 }) {
+
+  // LANGUAGE
+
+  const t = translations[language];
+
   return (
     <section className="history-card">
+
+      {/* HISTORY HEADER */}
+
       <div className="history-header">
+
         <div className="card-title">
+
           <History size={22} />
-          <h3>Lịch sử theo dõi</h3>
+
+          <h3>{t.history}</h3>
+
         </div>
 
         {history.length > 0 && (
@@ -19,32 +34,51 @@ export default function PostureHistory({
             onClick={onClear}
           >
             <Trash2 size={16} />
-            Xóa lịch sử
+
+            {t.clearHistory}
+
           </button>
         )}
+
       </div>
 
+      {/* EMPTY HISTORY */}
+
       {history.length === 0 ? (
+
         <div className="empty-history">
+
           <History size={40} />
-          <p>Chưa có dữ liệu theo dõi.</p>
+
+          <p>{t.noHistory}</p>
+
         </div>
+
       ) : (
+
         <div className="table-container">
+
           <table className="history-table">
+
+            {/* TABLE HEADER */}
+
             <thead>
               <tr>
-                <th>Thời gian</th>
-                <th>Tổng thời gian</th>
-                <th>Ngồi đúng</th>
-                <th>Ngồi sai</th>
-                <th>Điểm</th>
+                <th>{t.date}</th>
+                <th>{t.totalTime}</th>
+                <th>{t.goodTime}</th>
+                <th>{t.badTime}</th>
+                <th>{t.points}</th>
               </tr>
             </thead>
 
+            {/* TABLE DATA */}
+
             <tbody>
               {history.map((item) => (
+
                 <tr key={item.id}>
+
                   <td>{item.date}</td>
 
                   <td>
@@ -70,12 +104,18 @@ export default function PostureHistory({
                       {item.score}/100
                     </span>
                   </td>
+
                 </tr>
+
               ))}
             </tbody>
+
           </table>
+
         </div>
+
       )}
+
     </section>
   );
 }

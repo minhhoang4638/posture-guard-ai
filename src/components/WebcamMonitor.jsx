@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+
 import { getBodyMetrics } from "../utils/calibration";
+
 import {
   FilesetResolver,
   PoseLandmarker,
@@ -11,18 +13,41 @@ import { drawSkeleton } from "../utils/drawSkeleton";
 
 import { CameraOff } from "lucide-react";
 
+import { translations } from "../utils/translations";
+
 export default function WebcamMonitor({
   isRunning,
   onPostureChange,
   baselineRef,
   calibrationSamples,
+  language = "vi",
 }) {
 
+  // =========================
+  // LANGUAGE
+  // =========================
+
+  const t = translations[language];
+
+  // =========================
+  // REF
+  // =========================
+
   const videoRef = useRef(null);
+
   const canvasRef = useRef(null);
 
+  // =========================
+  // STATE
+  // =========================
+
   const [loading, setLoading] = useState(false);
+
   const [error, setError] = useState("");
+
+  // =========================
+  // CAMERA & AI
+  // =========================
 
   useEffect(() => {
     if (!isRunning) return;
@@ -36,15 +61,22 @@ export default function WebcamMonitor({
     let lastVideoTime = -1;
 
     const video = videoRef.current;
+
     const canvas = canvasRef.current;
+
     const ctx = canvas.getContext("2d");
 
     const drawingUtils = new DrawingUtils(ctx);
 
-   
+    // =========================
+    // CLEANUP
+    // =========================
+
     function cleanup() {
       if (animationId !== null) {
         cancelAnimationFrame(animationId);
+
+        animationId = null;
       }
 
       if (stream) {
@@ -61,13 +93,22 @@ export default function WebcamMonitor({
 
       if (landmarker) {
         landmarker.close();
+
         landmarker = null;
       }
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
     }
 
-   
+    // =========================
+    // ERROR HANDLING
+    // =========================
+
     function handleError(err) {
       if (cancelled) return;
 
@@ -78,23 +119,29 @@ export default function WebcamMonitor({
       setLoading(false);
 
       if (err.name === "NotAllowedError") {
-        setError("Bạn cần cấp quyền camera.");
+        setError("permissionError");
+
       } else if (err.name === "NotFoundError") {
-        setError("Không tìm thấy camera.");
+        setError("cameraError");
+
       } else {
-        setError("Không thể khởi động camera hoặc AI.");
+        setError("aiError");
       }
 
       onPostureChange({
         status: "unknown",
-        message: "Không thể theo dõi",
-        advice: "Kiểm tra camera và kết nối Internet.",
+        messageKey: "trackingError",
       });
     }
 
-   
+    // =========================
+    // POSE DETECTION
+    // =========================
+
     function detectPose() {
-      if (cancelled || !landmarker || !video) return;
+      if (cancelled || !landmarker || !video) {
+        return;
+      }
 
       try {
         const now = performance.now();
@@ -104,22 +151,27 @@ export default function WebcamMonitor({
           now - lastTime >= 100 &&
           video.currentTime !== lastVideoTime
         ) {
-          
+
+          // Đồng bộ kích thước canvas và video
+
           if (
             canvas.width !== video.videoWidth ||
             canvas.height !== video.videoHeight
           ) {
             canvas.width = video.videoWidth;
+
             canvas.height = video.videoHeight;
           }
 
-         
+          // MediaPipe nhận diện tư thế
+
           const result = landmarker.detectForVideo(
             video,
             now
           );
 
-        
+          // Xóa skeleton của khung hình trước
+
           ctx.clearRect(
             0,
             0,
@@ -130,63 +182,92 @@ export default function WebcamMonitor({
           if (result.landmarks?.length > 0) {
             const landmarks = result.landmarks[0];
 
-           
-const isCalibrating =
-  calibrationSamples.current !== null;
+            // =========================
+            // PERSONAL CALIBRATION
+            // =========================
 
+            const isCalibrating =
+              calibrationSamples.current !== null;
 
-if (isCalibrating) {
-  const metrics = getBodyMetrics(landmarks);
+            if (isCalibrating) {
+              const metrics =
+                getBodyMetrics(landmarks);
 
-  if (
-    metrics &&
-    metrics.shoulderWidth > 0 &&
-    metrics.headDistance > 0
-  ) {
-    calibrationSamples.current.push(metrics);
-  }
-}
+              if (
+                metrics &&
+                metrics.shoulderWidth > 0 &&
+                metrics.headDistance > 0
+              ) {
+                calibrationSamples.current.push(
+                  metrics
+                );
+              }
+            }
 
+            // =========================
+            // POSTURE ANALYSIS
+            // =========================
 
-const posture = isCalibrating
-  ? {
-      status: "unknown",
-      message: "Đang hiệu chỉnh...",
-      advice: "Hãy giữ tư thế ngồi ổn định.",
-    }
-  : analyzePosture(landmarks, baselineRef.current);
+            const posture = isCalibrating
+              ? {
+                  status: "unknown",
+                  messageKey: "calibrating",
+                }
+              : analyzePosture(
+                  landmarks,
+                  baselineRef.current
+                );
 
-            
-            onPostureChange(posture);
+            // Gửi trạng thái về App.jsx
 
-            
+            onPostureChange({
+              ...posture,
+              messageKey:
+                posture.messageKey ||
+                posture.status,
+            });
+
+            // =========================
+            // DRAW SKELETON
+            // =========================
+
             drawSkeleton(
               drawingUtils,
               landmarks,
               posture.status
             );
+
           } else {
+
+            // Không phát hiện người
+
             onPostureChange({
               status: "unknown",
-              message: "Chưa thấy người",
-              advice: "Hãy ngồi vào giữa khung hình.",
+              messageKey: "noPerson",
             });
           }
 
           lastTime = now;
+
           lastVideoTime = video.currentTime;
         }
 
-        animationId = requestAnimationFrame(detectPose);
+        animationId =
+          requestAnimationFrame(detectPose);
+
       } catch (err) {
         handleError(err);
       }
     }
 
-    
+    // =========================
+    // INITIALIZE MEDIAPIPE
+    // =========================
+
     async function initializeAI() {
       try {
         setLoading(true);
+
         setError("");
 
         const vision =
@@ -199,6 +280,10 @@ const posture = isCalibrating
         const modelPath =
           "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
+        // =========================
+        // CREATE AI MODEL
+        // =========================
+
         async function createModel(delegate) {
           return PoseLandmarker.createFromOptions(
             vision,
@@ -207,15 +292,19 @@ const posture = isCalibrating
                 modelAssetPath: modelPath,
                 delegate: delegate,
               },
+
               runningMode: "VIDEO",
+
               numPoses: 1,
             }
           );
         }
 
-        
+        // Ưu tiên GPU, chuyển sang CPU nếu lỗi
+
         try {
           landmarker = await createModel("GPU");
+
         } catch {
           if (cancelled) return;
 
@@ -224,17 +313,28 @@ const posture = isCalibrating
 
         if (cancelled) {
           landmarker.close();
+
           return;
         }
 
-        
+        // =========================
+        // START CAMERA
+        // =========================
+
         stream =
           await navigator.mediaDevices.getUserMedia({
             video: {
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
+              width: {
+                ideal: 1280,
+              },
+
+              height: {
+                ideal: 720,
+              },
+
               facingMode: "user",
             },
+
             audio: false,
           });
 
@@ -255,6 +355,7 @@ const posture = isCalibrating
         setLoading(false);
 
         detectPose();
+
       } catch (err) {
         handleError(err);
       }
@@ -262,20 +363,34 @@ const posture = isCalibrating
 
     initializeAI();
 
+    // =========================
+    // RELEASE RESOURCES
+    // =========================
+
     return () => {
       cancelled = true;
+
       cleanup();
+
       drawingUtils.close();
     };
+
   }, [
-  isRunning,
-  onPostureChange,
-  baselineRef,
-  calibrationSamples,
-]);
+    isRunning,
+    onPostureChange,
+    baselineRef,
+    calibrationSamples,
+  ]);
+
+  // =========================
+  // USER INTERFACE
+  // =========================
 
   return (
     <div className="camera-box">
+
+      {/* CAMERA VIDEO */}
+
       <video
         ref={videoRef}
         autoPlay
@@ -284,39 +399,65 @@ const posture = isCalibrating
         className="camera-video"
       />
 
+      {/* SKELETON CANVAS */}
+
       <canvas
         ref={canvasRef}
         className="camera-canvas"
       />
 
+      {/* CAMERA OFF */}
+
       {!isRunning && (
         <div className="camera-overlay">
+
           <CameraOff size={54} />
-          <h3>Camera đang tắt</h3>
-          <p>Nhấn bắt đầu để theo dõi tư thế.</p>
+
+          <h3>{t.cameraOff}</h3>
+
+          <p>{t.cameraHint}</p>
+
         </div>
       )}
+
+      {/* LOADING AI */}
 
       {isRunning && loading && (
         <div className="camera-overlay">
+
           <div className="spinner"></div>
-          <p>Đang khởi động AI...</p>
+
+          <p>{t.loading}</p>
+
         </div>
       )}
+
+      {/* CAMERA ERROR */}
 
       {isRunning && error && (
         <div className="camera-overlay">
+
           <CameraOff size={48} />
-          <p>{error}</p>
+
+          <p>{t[error] || t.aiError}</p>
+
         </div>
       )}
 
+      {/* LIVE BADGE */}
+
       {isRunning && !loading && !error && (
         <div className="live-badge">
+
           <span></span>
-          LIVE
+
+          {language === "vi"
+            ? "TRỰC TIẾP"
+            : "LIVE"}
+
         </div>
       )}
+
     </div>
   );
 }

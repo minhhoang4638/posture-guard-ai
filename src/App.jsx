@@ -9,12 +9,15 @@ import {
   ShieldCheck,
   ScanFace,
   Lightbulb,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 import WebcamMonitor from "./components/WebcamMonitor";
 import PostureChart from "./components/PostureChart";
 import PostureHistory from "./components/PostureHistory";
 
+import { translations } from "./utils/translations";
 import { speakAlert } from "./utils/voiceAlert";
 
 import {
@@ -31,48 +34,150 @@ import {
 } from "./utils/calibration";
 
 import "./App.css";
+import "./theme.css";
 
-// Trạng thái ban đầu
 const initialPosture = {
   status: "unknown",
-  message: "Sẵn sàng theo dõi",
-  advice: "Bật camera để bắt đầu nhận diện tư thế.",
+  messageKey: "ready",
 };
 
 export default function App() {
-  // Camera
+
+  // =========================
+  // LANGUAGE
+  // =========================
+
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem("language") === "en"
+        ? "en"
+        : "vi";
+    } catch {
+      return "vi";
+    }
+  });
+
+  const t = translations[language];
+
+  const languageRef = useRef(language);
+
+  useEffect(() => {
+    languageRef.current = language;
+
+    document.documentElement.lang = language;
+
+    try {
+      localStorage.setItem("language", language);
+    } catch {
+      console.log("Unable to save language.");
+    }
+  }, [language]);
+
+  function changeLanguage(newLanguage) {
+    if (newLanguage === language) return;
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    languageRef.current = newLanguage;
+    setLanguage(newLanguage);
+  }
+
+  // =========================
+  // DARK MODE
+  // =========================
+
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem("theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const theme = darkMode ? "dark" : "light";
+
+    document.documentElement.setAttribute(
+      "data-theme",
+      theme
+    );
+
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      console.log("Unable to save theme.");
+    }
+  }, [darkMode]);
+
+  // =========================
+  // STATE
+  // =========================
+
   const [isRunning, setIsRunning] = useState(false);
 
-  // Trạng thái tư thế
-  const [posture, setPosture] = useState(initialPosture);
+  const [posture, setPosture] =
+    useState(initialPosture);
 
-  // Thống kê
   const [goodTime, setGoodTime] = useState(0);
   const [badTime, setBadTime] = useState(0);
 
-  // Lịch sử
   const [history, setHistory] = useState(getHistory);
 
-  // Giọng nói
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] =
+    useState(true);
+
+  const [baseline, setBaseline] =
+    useState(loadCalibration);
+
+  const [countdown, setCountdown] = useState(0);
+
+  // =========================
+  // REF
+  // =========================
 
   const badPostureStart = useRef(null);
   const lastAlertTime = useRef(null);
 
-  // Calibration
-  const [baseline, setBaseline] = useState(loadCalibration);
-
-  const [countdown, setCountdown] = useState(0);
-
   const baselineRef = useRef(baseline);
+
   const calibrationSamples = useRef(null);
+
   const calibrationTimer = useRef(null);
 
-  // Trạng thái hiện tại
   const postureStatus = useRef(posture.status);
 
-  const isGood = posture.status === "good";
-  const isUnknown = posture.status === "unknown";
+  // =========================
+  // POSTURE STATUS
+  // =========================
+
+  const isCalibrating = countdown > 0;
+
+  const isGood =
+    !isCalibrating && posture.status === "good";
+
+  const isUnknown =
+    isCalibrating || posture.status === "unknown";
+
+  const statusKey = !isRunning
+    ? "ready"
+    : isCalibrating
+    ? "calibrating"
+    : posture.messageKey || posture.status;
+
+  const statusMessage =
+    t[statusKey] || t.unknown;
+
+  const statusAdvice = isCalibrating
+    ? t.calibrationGuide
+    : t[statusKey + "Advice"] || t.unknownAdvice;
+
+  useEffect(() => {
+    postureStatus.current = isCalibrating
+      ? "unknown"
+      : posture.status;
+  }, [posture.status, isCalibrating]);
 
   // =========================
   // VOICE ALERT
@@ -85,7 +190,12 @@ export default function App() {
       "too_close",
     ].includes(posture.status);
 
-    if (!isRunning || !voiceEnabled || !isBadPosture) {
+    if (
+      !isRunning ||
+      !voiceEnabled ||
+      !isBadPosture ||
+      isCalibrating
+    ) {
       badPostureStart.current = null;
       lastAlertTime.current = null;
 
@@ -111,31 +221,32 @@ export default function App() {
         now - lastAlertTime.current >= 15000;
 
       if (badDuration >= 5000 && canAlert) {
-        speakAlert(posture.status);
+        speakAlert(
+          postureStatus.current,
+          languageRef.current
+        );
 
         lastAlertTime.current = now;
       }
     }, 500);
 
     return () => clearInterval(timer);
-  }, [posture.status, isRunning, voiceEnabled]);
+
+  }, [
+    posture.status,
+    isRunning,
+    voiceEnabled,
+    isCalibrating,
+  ]);
 
   // =========================
   // TIME TRACKING
   // =========================
 
   useEffect(() => {
-    postureStatus.current = posture.status;
-  }, [posture.status]);
-
-  useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning || isCalibrating) return;
 
     const timer = setInterval(() => {
-      if (calibrationSamples.current !== null) {
-        return;
-      }
-
       const status = postureStatus.current;
 
       if (status === "good") {
@@ -150,18 +261,20 @@ export default function App() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isRunning]);
 
-  // Tổng thời gian
+  }, [isRunning, isCalibrating]);
+
+  // =========================
+  // SCORE
+  // =========================
+
   const totalTime = goodTime + badTime;
 
-  // Tính điểm tư thế
   const score =
     totalTime > 0
       ? Math.round((goodTime / totalTime) * 100)
       : 0;
 
-  // Định dạng thời gian
   function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
 
@@ -174,14 +287,13 @@ export default function App() {
     );
   }
 
-  // Reset thống kê
   function resetStats() {
     setGoodTime(0);
     setBadTime(0);
   }
 
   // =========================
-  // LOCAL STORAGE
+  // SAVE HISTORY
   // =========================
 
   function handleSave() {
@@ -197,25 +309,27 @@ export default function App() {
 
       resetStats();
 
-      alert("Đã lưu kết quả thành công!");
+      alert(t.saveSuccess);
+
     } catch {
-      alert("Không thể lưu dữ liệu.");
+      alert(t.saveError);
     }
   }
 
   function handleClearHistory() {
     const confirmed = window.confirm(
-      "Bạn có chắc muốn xóa toàn bộ lịch sử?"
+      t.deleteConfirm
     );
 
-    if (confirmed) {
-      try {
-        clearHistory();
+    if (!confirmed) return;
 
-        setHistory([]);
-      } catch {
-        alert("Không thể xóa lịch sử.");
-      }
+    try {
+      clearHistory();
+
+      setHistory([]);
+
+    } catch {
+      alert(t.deleteError);
     }
   }
 
@@ -232,7 +346,6 @@ export default function App() {
       return;
     }
 
-    // Tạo mảng để thu thập dữ liệu
     calibrationSamples.current = [];
 
     let remaining = 5;
@@ -243,8 +356,7 @@ export default function App() {
 
     setPosture({
       status: "unknown",
-      message: "Đang hiệu chỉnh...",
-      advice: "Hãy giữ tư thế ngồi ổn định.",
+      messageKey: "calibrating",
     });
 
     calibrationTimer.current = setInterval(() => {
@@ -261,19 +373,25 @@ export default function App() {
 
         calibrationSamples.current = null;
 
-        // Kiểm tra số lượng mẫu
-        if (!samples || samples.length < 15) {
-          alert(
-            "Không đủ dữ liệu. Hãy để rõ mặt và hai vai rồi thử lại."
-          );
+        const currentText =
+          translations[languageRef.current];
 
+        setPosture({
+          status: "unknown",
+          messageKey: "unknown",
+        });
+
+        if (!samples || samples.length < 15) {
+          alert(currentText.calibrationError);
           return;
         }
 
-        // Tính giá trị trung bình
         const result = calculateBaseline(samples);
 
-        if (!result) return;
+        if (!result) {
+          alert(currentText.calibrationError);
+          return;
+        }
 
         baselineRef.current = result;
 
@@ -282,18 +400,18 @@ export default function App() {
         try {
           saveCalibration(result);
 
-          alert("Hiệu chỉnh thành công!");
+          alert(currentText.calibrationSuccess);
+
         } catch {
-          alert(
-            "Đã hiệu chỉnh nhưng không thể lưu dữ liệu."
-          );
+          alert(currentText.calibrationSaveError);
         }
       }
     }, 1000);
   }
 
-  // Xóa dữ liệu hiệu chỉnh
   function resetCalibration() {
+    if (isCalibrating) return;
+
     try {
       clearCalibration();
 
@@ -301,13 +419,17 @@ export default function App() {
 
       setBaseline(null);
 
-      alert("Đã khôi phục ngưỡng mặc định.");
+      alert(t.restoreSuccess);
+
     } catch {
-      alert("Không thể xóa dữ liệu hiệu chỉnh.");
+      alert(t.restoreError);
     }
   }
 
-  // Giải phóng bộ đếm
+  // =========================
+  // CLEANUP
+  // =========================
+
   useEffect(() => {
     return () => {
       clearInterval(calibrationTimer.current);
@@ -337,11 +459,15 @@ export default function App() {
       postureStatus.current = "unknown";
 
       setPosture(initialPosture);
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
     } else {
       setPosture({
         status: "unknown",
-        message: "Đang khởi động...",
-        advice: "Vui lòng chờ AI nhận diện.",
+        messageKey: "starting",
       });
     }
 
@@ -354,6 +480,7 @@ export default function App() {
 
   return (
     <div className="app">
+
       {/* HEADER */}
 
       <header className="header">
@@ -367,37 +494,87 @@ export default function App() {
           </h2>
         </div>
 
-        <div className="privacy">
-          <ShieldCheck size={18} />
-          Xử lý trên thiết bị
+        <div className="header-actions">
+
+          <div className="privacy">
+            <ShieldCheck size={18} />
+            {t.privacy}
+          </div>
+
+          {/* LANGUAGE SWITCH */}
+
+          <div className="language-switch">
+            <button
+              className={
+                language === "vi"
+                  ? "language-active"
+                  : ""
+              }
+              onClick={() => changeLanguage("vi")}
+              aria-pressed={language === "vi"}
+            >
+              VI
+            </button>
+
+            <button
+              className={
+                language === "en"
+                  ? "language-active"
+                  : ""
+              }
+              onClick={() => changeLanguage("en")}
+              aria-pressed={language === "en"}
+            >
+              EN
+            </button>
+          </div>
+
+          {/* THEME SWITCH */}
+
+          <button
+            className="theme-toggle"
+            onClick={() => setDarkMode(!darkMode)}
+            aria-label={
+              darkMode ? t.lightMode : t.darkMode
+            }
+            title={
+              darkMode ? t.lightMode : t.darkMode
+            }
+          >
+            {darkMode ? (
+              <Sun size={22} />
+            ) : (
+              <Moon size={22} />
+            )}
+          </button>
+
         </div>
       </header>
 
       <main>
+
         {/* HERO */}
 
         <div className="hero">
           <h1>
-            Ngồi đúng tư thế.
+            {t.title1}
             <br />
-            <span>Làm việc thoải mái hơn.</span>
+            <span>{t.title2}</span>
           </h1>
 
-          <p>
-            Theo dõi tư thế ngồi theo thời gian thực
-            bằng trí tuệ nhân tạo.
-          </p>
+          <p>{t.description}</p>
         </div>
 
         {/* STATISTICS */}
 
         <section className="stats-grid">
+
           <div className="stat-card">
             <div className="stat-icon blue-icon">
               ⏱️
             </div>
 
-            <p>Tổng thời gian</p>
+            <p>{t.totalTime}</p>
 
             <h2>{formatTime(totalTime)}</h2>
           </div>
@@ -407,7 +584,7 @@ export default function App() {
               ✅
             </div>
 
-            <p>Ngồi đúng</p>
+            <p>{t.goodTime}</p>
 
             <h2 className="green-text">
               {formatTime(goodTime)}
@@ -419,7 +596,7 @@ export default function App() {
               ⚠️
             </div>
 
-            <p>Ngồi sai</p>
+            <p>{t.badTime}</p>
 
             <h2 className="red-text">
               {formatTime(badTime)}
@@ -431,7 +608,7 @@ export default function App() {
               🏆
             </div>
 
-            <p>Điểm tư thế</p>
+            <p>{t.score}</p>
 
             <h2 className="purple-text">
               {totalTime > 0 ? score : "--"}/100
@@ -441,28 +618,31 @@ export default function App() {
               <div
                 className="score-progress"
                 style={{ width: `${score}%` }}
-              ></div>
+              />
             </div>
           </div>
+
         </section>
 
         {/* DASHBOARD */}
 
         <div className="dashboard">
+
           <section className="camera-card">
+
             <div className="card-title">
               <Camera size={22} />
 
-              <h3>Camera theo dõi</h3>
+              <h3>{t.camera}</h3>
             </div>
-
-            {/* WEBCAM */}
 
             <WebcamMonitor
               isRunning={isRunning}
               onPostureChange={setPosture}
               baselineRef={baselineRef}
               calibrationSamples={calibrationSamples}
+              language={language}
+              t={t}
             />
 
             {/* CAMERA BUTTON */}
@@ -481,18 +661,16 @@ export default function App() {
                 <Camera size={20} />
               )}
 
-              {isRunning
-                ? "Dừng theo dõi"
-                : "Bắt đầu theo dõi"}
+              {isRunning ? t.stop : t.start}
             </button>
 
-            {/* PERSONAL CALIBRATION */}
+            {/* CALIBRATION */}
 
             <div className="calibration-panel">
+
               <div className="calibration-status">
-                <strong>
-                  Hiệu chỉnh cá nhân
-                </strong>
+
+                <strong>{t.calibration}</strong>
 
                 <span
                   className={
@@ -502,15 +680,16 @@ export default function App() {
                   }
                 >
                   {baseline
-                    ? "Đã hiệu chỉnh"
-                    : "Mặc định"}
+                    ? t.calibrated
+                    : t.default}
                 </span>
+
               </div>
 
               <p aria-live="polite">
-                {countdown > 0
-                  ? `Giữ nguyên tư thế trong ${countdown} giây...`
-                  : "Ngồi thẳng, giữ hai vai cân bằng và nhìn vào camera."}
+                {isCalibrating
+                  ? `${t.holdStill} ${countdown} ${t.seconds}...`
+                  : t.calibrationGuide}
               </p>
 
               <button
@@ -518,26 +697,27 @@ export default function App() {
                 onClick={startCalibration}
                 disabled={
                   !isRunning ||
-                  countdown > 0 ||
+                  isCalibrating ||
                   isUnknown
                 }
               >
-                {countdown > 0
-                  ? `Đang hiệu chỉnh: ${countdown}s`
+                {isCalibrating
+                  ? `${t.calibrating}: ${countdown}s`
                   : baseline
-                  ? "🎯 Hiệu chỉnh lại"
-                  : "🎯 Hiệu chỉnh tư thế"}
+                  ? `🎯 ${t.recalibrate}`
+                  : `🎯 ${t.calibrate}`}
               </button>
 
               {baseline && (
                 <button
                   className="clear-calibration-btn"
                   onClick={resetCalibration}
-                  disabled={countdown > 0}
+                  disabled={isCalibrating}
                 >
-                  Khôi phục ngưỡng mặc định
+                  {t.restore}
                 </button>
               )}
+
             </div>
 
             {/* VOICE ALERT */}
@@ -554,8 +734,8 @@ export default function App() {
               aria-pressed={voiceEnabled}
             >
               {voiceEnabled
-                ? "🔊 Cảnh báo giọng nói: BẬT"
-                : "🔇 Cảnh báo giọng nói: TẮT"}
+                ? `🔊 ${t.voiceOn}`
+                : `🔇 ${t.voiceOff}`}
             </button>
 
             {/* SAVE BUTTON */}
@@ -567,7 +747,7 @@ export default function App() {
                 isRunning || totalTime === 0
               }
             >
-              💾 Lưu kết quả
+              💾 {t.save}
             </button>
 
             {/* RESET BUTTON */}
@@ -576,18 +756,21 @@ export default function App() {
               className="reset-btn"
               onClick={resetStats}
             >
-              ↻ Đặt lại thống kê
+              ↻ {t.reset}
             </button>
+
           </section>
 
           {/* SIDEBAR */}
 
           <aside className="sidebar">
+
             <section className="status-card">
+
               <div className="card-title">
                 <Activity size={22} />
 
-                <h3>Trạng thái hiện tại</h3>
+                <h3>{t.currentStatus}</h3>
               </div>
 
               <div
@@ -608,48 +791,45 @@ export default function App() {
                   <AlertTriangle size={60} />
                 )}
 
-                <h2>{posture.message}</h2>
+                <h2>{statusMessage}</h2>
 
-                <p>{posture.advice}</p>
+                <p>{statusAdvice}</p>
+
               </div>
+
             </section>
 
             {/* TIPS */}
 
             <section className="tips-card">
+
               <div className="card-title">
                 <Lightbulb size={22} />
 
-                <h3>Mẹo sử dụng</h3>
+                <h3>{t.tips}</h3>
               </div>
 
               <ul>
-                <li>Đặt camera ngang tầm mắt.</li>
-
-                <li>
-                  Đảm bảo khuôn mặt đủ ánh sáng.
-                </li>
-
-                <li>
-                  Để cả hai vai trong khung hình.
-                </li>
-
-                <li>
-                  Đặt camera chính diện cơ thể.
-                </li>
-
-                <li>
-                  Hiệu chỉnh lại khi thay đổi vị trí
-                  camera.
-                </li>
+                <li>{t.tip1}</li>
+                <li>{t.tip2}</li>
+                <li>{t.tip3}</li>
+                <li>{t.tip4}</li>
+                <li>{t.tip5}</li>
               </ul>
+
             </section>
+
           </aside>
+
         </div>
 
         {/* CHART */}
 
-        <PostureChart history={history} />
+        <PostureChart
+          history={history}
+          language={language}
+          t={t}
+        />
 
         {/* HISTORY */}
 
@@ -657,7 +837,10 @@ export default function App() {
           history={history}
           onClear={handleClearHistory}
           formatTime={formatTime}
+          language={language}
+          t={t}
         />
+
       </main>
 
       {/* FOOTER */}
@@ -665,6 +848,7 @@ export default function App() {
       <footer>
         PostureGuard AI • React & MediaPipe
       </footer>
+
     </div>
   );
 }
