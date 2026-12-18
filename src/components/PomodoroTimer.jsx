@@ -5,13 +5,20 @@ import {
   RotateCcw,
   Play,
   Pause,
+  Trophy,
+  Coffee,
+  UserRoundX,
+  Brain,
 } from "lucide-react";
 
 import "./Pomodoro.css";
 
+// =========================
+// TIME SETTINGS
+// =========================
 
-const FOCUS = 10;
-const BREAK = 10;
+const FOCUS = 25*60;
+const BREAK = 5*60;
 
 export default function PomodoroTimer({
   language,
@@ -21,10 +28,11 @@ export default function PomodoroTimer({
   calibrating,
 }) {
 
+  // LANGUAGE
 
   const en = language === "en";
 
-  
+  // STATE
 
   const [rest, setRest] = useState(false);
 
@@ -38,7 +46,9 @@ export default function PomodoroTimer({
 
   const deadline = useRef(null);
 
-  
+  // =========================
+  // PRESENCE DETECTION
+  // =========================
 
   const missing =
     posture.messageKey === "noPerson";
@@ -52,7 +62,24 @@ export default function PomodoroTimer({
 
   const duration = rest ? BREAK : FOCUS;
 
+  // =========================
+  // CIRCULAR PROGRESS
+  // =========================
 
+  const radius = 90;
+
+  const circumference =
+    2 * Math.PI * radius;
+
+  const progress =
+    seconds / duration;
+
+  const offset =
+    circumference * (1 - progress);
+
+  // =========================
+  // AUTO PAUSE
+  // =========================
 
   useEffect(() => {
     if (
@@ -89,7 +116,9 @@ export default function PomodoroTimer({
     away,
   ]);
 
-  
+  // =========================
+  // COUNTDOWN TIMER
+  // =========================
 
   useEffect(() => {
     if (!running || away || seconds === 0) {
@@ -116,14 +145,14 @@ export default function PomodoroTimer({
 
   }, [running, away, rest, seconds]);
 
- 
+  // =========================
+  // SWITCH SESSION
+  // =========================
 
   useEffect(() => {
     if (seconds !== 0) return;
 
     const transition = setTimeout(() => {
-
-      
 
       if (
         voice &&
@@ -162,7 +191,9 @@ export default function PomodoroTimer({
 
   }, [seconds, rest, voice, en]);
 
- 
+  // =========================
+  // RESET TIMER
+  // =========================
 
   function reset() {
     deadline.current = null;
@@ -173,7 +204,9 @@ export default function PomodoroTimer({
     setSeconds(FOCUS);
   }
 
-  
+  // =========================
+  // FORMAT TIME
+  // =========================
 
   function formatTime(value) {
     const minutes = Math.floor(value / 60);
@@ -187,7 +220,9 @@ export default function PomodoroTimer({
     );
   }
 
-  
+  // =========================
+  // BUTTON LABEL
+  // =========================
 
   const label = away
     ? en
@@ -205,10 +240,22 @@ export default function PomodoroTimer({
     ? "Start"
     : "Bắt đầu";
 
-  
+  // =========================
+  // USER INTERFACE
+  // =========================
 
   return (
-    <section className="pomo">
+    <section
+      className={`pomo ${
+        away
+          ? "pomo-away"
+          : rest
+          ? "pomo-break"
+          : "pomo-focus"
+      }`}
+    >
+
+      {/* HEADER */}
 
       <div className="card-title">
 
@@ -216,45 +263,112 @@ export default function PomodoroTimer({
 
         <h3>Pomodoro</h3>
 
-        <small>
-          {en ? "Completed" : "Đã xong"} · {count}
-        </small>
+        <div className="pomo-completed">
+
+          <Trophy size={16} />
+
+          <span>
+            {en ? "Completed" : "Đã xong"} · {count}
+          </span>
+
+        </div>
 
       </div>
 
-      <div
-        className={
-          rest
-            ? "pomo-face resting"
-            : "pomo-face"
-        }
-      >
+      {/* CIRCULAR TIMER */}
 
-        <strong role="status">
-          {rest
-            ? en
-              ? "Break"
-              : "Nghỉ giải lao"
-            : en
-            ? "Focus"
-            : "Tập trung"}
-        </strong>
+      <div className="pomo-display">
 
-        <div role="timer">
-          {formatTime(seconds)}
+        <div className="pomo-circle">
+
+          <svg
+            viewBox="0 0 220 220"
+            className="pomo-svg"
+            role="progressbar"
+            aria-label={
+              en ? "Time remaining" : "Thời gian còn lại"
+            }
+            aria-valuemin={0}
+            aria-valuemax={duration}
+            aria-valuenow={seconds}
+          >
+
+            {/* BACKGROUND RING */}
+
+            <circle
+              cx="110"
+              cy="110"
+              r={radius}
+              className="pomo-ring-bg"
+            />
+
+            {/* PROGRESS RING */}
+
+            <circle
+              cx="110"
+              cy="110"
+              r={radius}
+              className="pomo-ring-progress"
+              strokeDasharray={circumference}
+              strokeDashoffset={offset}
+            />
+
+          </svg>
+
+          {/* TIMER CENTER */}
+
+          <div className="pomo-center">
+
+            <div
+              className={`pomo-mode-icon ${
+                running && !away
+                  ? "pomo-animated"
+                  : ""
+              }`}
+            >
+
+              {away ? (
+                <UserRoundX size={25} />
+              ) : rest ? (
+                <Coffee size={25} />
+              ) : (
+                <Brain size={25} />
+              )}
+
+            </div>
+
+            <div
+              className="pomo-countdown"
+              role="timer"
+            >
+              {formatTime(seconds)}
+            </div>
+
+            <span
+              className="pomo-mode-label"
+              role="status"
+            >
+              {rest
+                ? en
+                  ? "Break"
+                  : "Nghỉ giải lao"
+                : en
+                ? "Focus"
+                : "Tập trung"}
+            </span>
+
+          </div>
+
         </div>
-
-        <progress
-          value={duration - seconds}
-          max={duration}
-          aria-label={en ? "Progress" : "Tiến độ"}
-        />
 
       </div>
 
       {/* STATUS MESSAGE */}
 
-      <p role="status">
+      <p
+        className="pomo-message"
+        role="status"
+      >
         {away
           ? en
             ? "Paused until you return."
@@ -277,21 +391,25 @@ export default function PomodoroTimer({
       <div className="pomo-actions">
 
         <button
+          className="pomo-main-btn"
           onClick={() => setRunning(!running)}
         >
           {running ? (
-            <Pause size={17} />
+            <Pause size={18} />
           ) : (
-            <Play size={17} />
+            <Play size={18} />
           )}
 
           {label}
 
         </button>
 
-        <button onClick={reset}>
+        <button
+          className="pomo-reset-btn"
+          onClick={reset}
+        >
 
-          <RotateCcw size={17} />
+          <RotateCcw size={18} />
 
           {en ? "Reset" : "Đặt lại"}
 

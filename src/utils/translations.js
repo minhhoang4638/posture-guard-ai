@@ -3,10 +3,10 @@ export const translations = {
     privacy: "Xử lý trên thiết bị",
 
     title1: "Ngồi đúng tư thế.",
-    title2: "Làm việc thoải mái hơn.",
+    title2: "Tập trung hiệu quả hơn.",
 
     description:
-      "Theo dõi tư thế ngồi theo thời gian thực bằng trí tuệ nhân tạo.",
+    "Kết hợp nhận diện tư thế bằng AI và phương pháp Pomodoro để hỗ trợ học tập và làm việc.",
 
     totalTime: "Tổng thời gian",
     goodTime: "Ngồi đúng",
@@ -114,10 +114,10 @@ export const translations = {
     privacy: "Processed on your device",
 
     title1: "Sit better.",
-    title2: "Work more comfortably.",
+    title2: "Focus smarter.",
 
     description:
-      "Monitor your sitting posture in real time with artificial intelligence.",
+    "Monitor your posture in real time and manage your study sessions with an AI-powered Pomodoro timer.",
 
     totalTime: "Total Time",
     goodTime: "Good Posture",

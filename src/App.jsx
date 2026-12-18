@@ -11,15 +11,19 @@ import {
   Lightbulb,
   Moon,
   Sun,
+  Clock3,
+  Trophy,
 } from "lucide-react";
 
 import WebcamMonitor from "./components/WebcamMonitor";
 import PostureChart from "./components/PostureChart";
 import PostureHistory from "./components/PostureHistory";
+import PomodoroTimer from "./components/PomodoroTimer";
 
 import { translations } from "./utils/translations";
+
 import { speakAlert } from "./utils/voiceAlert";
-import PomodoroTimer from "./components/PomodoroTimer";
+
 import {
   getHistory,
   saveHistory,
@@ -35,6 +39,10 @@ import {
 
 import "./App.css";
 import "./theme.css";
+
+// =========================
+// INITIAL POSTURE
+// =========================
 
 const initialPosture = {
   status: "unknown",
@@ -81,6 +89,7 @@ export default function App() {
     }
 
     languageRef.current = newLanguage;
+
     setLanguage(newLanguage);
   }
 
@@ -121,6 +130,7 @@ export default function App() {
     useState(initialPosture);
 
   const [goodTime, setGoodTime] = useState(0);
+
   const [badTime, setBadTime] = useState(0);
 
   const [history, setHistory] = useState(getHistory);
@@ -138,6 +148,7 @@ export default function App() {
   // =========================
 
   const badPostureStart = useRef(null);
+
   const lastAlertTime = useRef(null);
 
   const baselineRef = useRef(baseline);
@@ -177,6 +188,7 @@ export default function App() {
     postureStatus.current = isCalibrating
       ? "unknown"
       : posture.status;
+
   }, [posture.status, isCalibrating]);
 
   // =========================
@@ -197,6 +209,7 @@ export default function App() {
       isCalibrating
     ) {
       badPostureStart.current = null;
+
       lastAlertTime.current = null;
 
       if ("speechSynthesis" in window) {
@@ -205,6 +218,8 @@ export default function App() {
 
       return;
     }
+
+    // Ghi lại thời điểm bắt đầu ngồi sai
 
     if (badPostureStart.current === null) {
       badPostureStart.current = Date.now();
@@ -220,6 +235,8 @@ export default function App() {
         lastAlertTime.current === null ||
         now - lastAlertTime.current >= 15000;
 
+      // Cảnh báo sau 5 giây
+
       if (badDuration >= 5000 && canAlert) {
         speakAlert(
           postureStatus.current,
@@ -228,6 +245,7 @@ export default function App() {
 
         lastAlertTime.current = now;
       }
+
     }, 500);
 
     return () => clearInterval(timer);
@@ -251,6 +269,7 @@ export default function App() {
 
       if (status === "good") {
         setGoodTime((prev) => prev + 1);
+
       } else if (
         status === "slouching" ||
         status === "tilted" ||
@@ -258,6 +277,7 @@ export default function App() {
       ) {
         setBadTime((prev) => prev + 1);
       }
+
     }, 1000);
 
     return () => clearInterval(timer);
@@ -265,7 +285,7 @@ export default function App() {
   }, [isRunning, isCalibrating]);
 
   // =========================
-  // SCORE
+  // POSTURE SCORE
   // =========================
 
   const totalTime = goodTime + badTime;
@@ -274,6 +294,10 @@ export default function App() {
     totalTime > 0
       ? Math.round((goodTime / totalTime) * 100)
       : 0;
+
+  // =========================
+  // FORMAT TIME
+  // =========================
 
   function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -287,8 +311,13 @@ export default function App() {
     );
   }
 
+  // =========================
+  // RESET STATISTICS
+  // =========================
+
   function resetStats() {
     setGoodTime(0);
+
     setBadTime(0);
   }
 
@@ -315,6 +344,10 @@ export default function App() {
       alert(t.saveError);
     }
   }
+
+  // =========================
+  // CLEAR HISTORY
+  // =========================
 
   function handleClearHistory() {
     const confirmed = window.confirm(
@@ -381,10 +414,14 @@ export default function App() {
           messageKey: "unknown",
         });
 
+        // Kiểm tra số lượng mẫu
+
         if (!samples || samples.length < 15) {
           alert(currentText.calibrationError);
           return;
         }
+
+        // Tính giá trị tham chiếu cá nhân
 
         const result = calculateBaseline(samples);
 
@@ -406,8 +443,13 @@ export default function App() {
           alert(currentText.calibrationSaveError);
         }
       }
+
     }, 1000);
   }
+
+  // =========================
+  // RESET CALIBRATION
+  // =========================
 
   function resetCalibration() {
     if (isCalibrating) return;
@@ -484,7 +526,9 @@ export default function App() {
       {/* HEADER */}
 
       <header className="header">
+
         <div className="logo">
+
           <div className="logo-icon">
             <Activity size={28} />
           </div>
@@ -492,18 +536,23 @@ export default function App() {
           <h2>
             PostureGuard <span>AI</span>
           </h2>
+
         </div>
 
         <div className="header-actions">
 
+          {/* PRIVACY */}
+
           <div className="privacy">
             <ShieldCheck size={18} />
+
             {t.privacy}
           </div>
 
           {/* LANGUAGE SWITCH */}
 
           <div className="language-switch">
+
             <button
               className={
                 language === "vi"
@@ -527,6 +576,7 @@ export default function App() {
             >
               EN
             </button>
+
           </div>
 
           {/* THEME SWITCH */}
@@ -549,39 +599,69 @@ export default function App() {
           </button>
 
         </div>
+
       </header>
 
       <main>
 
-        {/* HERO */}
+        {/* HERO SECTION */}
 
         <div className="hero">
+
           <h1>
             {t.title1}
+
             <br />
+
             <span>{t.title2}</span>
           </h1>
 
           <p>{t.description}</p>
+
         </div>
 
-        {/* STATISTICS */}
+        {/* =========================
+            MODERN STATISTICS
+        ========================= */}
 
         <section className="stats-grid">
 
+          {/* TOTAL TIME */}
+
           <div className="stat-card">
+
             <div className="stat-icon blue-icon">
-              ⏱️
+
+              <Clock3
+                size={24}
+                strokeWidth={2.2}
+                color="#3b82f6"
+                aria-hidden="true"
+              />
+
             </div>
 
             <p>{t.totalTime}</p>
 
-            <h2>{formatTime(totalTime)}</h2>
+            <h2>
+              {formatTime(totalTime)}
+            </h2>
+
           </div>
 
+          {/* GOOD POSTURE */}
+
           <div className="stat-card">
+
             <div className="stat-icon green-icon">
-              ✅
+
+              <CheckCircle2
+                size={24}
+                strokeWidth={2.2}
+                color="#10b981"
+                aria-hidden="true"
+              />
+
             </div>
 
             <p>{t.goodTime}</p>
@@ -589,11 +669,22 @@ export default function App() {
             <h2 className="green-text">
               {formatTime(goodTime)}
             </h2>
+
           </div>
 
+          {/* POOR POSTURE */}
+
           <div className="stat-card">
+
             <div className="stat-icon red-icon">
-              ⚠️
+
+              <AlertTriangle
+                size={24}
+                strokeWidth={2.2}
+                color="#f43f5e"
+                aria-hidden="true"
+              />
+
             </div>
 
             <p>{t.badTime}</p>
@@ -601,11 +692,22 @@ export default function App() {
             <h2 className="red-text">
               {formatTime(badTime)}
             </h2>
+
           </div>
 
+          {/* POSTURE SCORE */}
+
           <div className="stat-card">
+
             <div className="stat-icon purple-icon">
-              🏆
+
+              <Trophy
+                size={24}
+                strokeWidth={2.2}
+                color="#a78bfa"
+                aria-hidden="true"
+              />
+
             </div>
 
             <p>{t.score}</p>
@@ -615,26 +717,39 @@ export default function App() {
             </h2>
 
             <div className="score-bar">
+
               <div
                 className="score-progress"
-                style={{ width: `${score}%` }}
+                style={{
+                  width: `${score}%`,
+                }}
               />
+
             </div>
+
           </div>
 
         </section>
 
-        {/* DASHBOARD */}
+        {/* =========================
+            DASHBOARD
+        ========================= */}
 
         <div className="dashboard">
+
+          {/* CAMERA CARD */}
 
           <section className="camera-card">
 
             <div className="card-title">
+
               <Camera size={22} />
 
               <h3>{t.camera}</h3>
+
             </div>
+
+            {/* WEBCAM MONITOR */}
 
             <WebcamMonitor
               isRunning={isRunning}
@@ -662,15 +777,20 @@ export default function App() {
               )}
 
               {isRunning ? t.stop : t.start}
+
             </button>
 
-            {/* CALIBRATION */}
+            {/* =========================
+                PERSONAL CALIBRATION
+            ========================= */}
 
             <div className="calibration-panel">
 
               <div className="calibration-status">
 
-                <strong>{t.calibration}</strong>
+                <strong>
+                  {t.calibration}
+                </strong>
 
                 <span
                   className={
@@ -706,9 +826,11 @@ export default function App() {
                   : baseline
                   ? `🎯 ${t.recalibrate}`
                   : `🎯 ${t.calibrate}`}
+
               </button>
 
               {baseline && (
+
                 <button
                   className="clear-calibration-btn"
                   onClick={resetCalibration}
@@ -716,6 +838,7 @@ export default function App() {
                 >
                   {t.restore}
                 </button>
+
               )}
 
             </div>
@@ -736,6 +859,7 @@ export default function App() {
               {voiceEnabled
                 ? `🔊 ${t.voiceOn}`
                 : `🔇 ${t.voiceOff}`}
+
             </button>
 
             {/* SAVE BUTTON */}
@@ -748,6 +872,7 @@ export default function App() {
               }
             >
               💾 {t.save}
+
             </button>
 
             {/* RESET BUTTON */}
@@ -757,26 +882,37 @@ export default function App() {
               onClick={resetStats}
             >
               ↻ {t.reset}
+
             </button>
 
           </section>
 
-          {/* SIDEBAR */}
+          {/* =========================
+              SIDEBAR
+          ========================= */}
 
           <aside className="sidebar">
-             <PomodoroTimer
-  language={language}
-  camera={isRunning}
-  posture={posture}
-  voice={voiceEnabled}
-  calibrating={isCalibrating}
-/>
+
+            {/* POMODORO TIMER */}
+
+            <PomodoroTimer
+              language={language}
+              camera={isRunning}
+              posture={posture}
+              voice={voiceEnabled}
+              calibrating={isCalibrating}
+            />
+
+            {/* CURRENT STATUS */}
+
             <section className="status-card">
 
               <div className="card-title">
+
                 <Activity size={22} />
 
                 <h3>{t.currentStatus}</h3>
+
               </div>
 
               <div
@@ -805,14 +941,16 @@ export default function App() {
 
             </section>
 
-            {/* TIPS */}
+            {/* QUICK TIPS */}
 
             <section className="tips-card">
 
               <div className="card-title">
+
                 <Lightbulb size={22} />
 
                 <h3>{t.tips}</h3>
+
               </div>
 
               <ul>
@@ -829,7 +967,9 @@ export default function App() {
 
         </div>
 
-        {/* CHART */}
+        {/* =========================
+            POSTURE CHART
+        ========================= */}
 
         <PostureChart
           history={history}
@@ -837,7 +977,9 @@ export default function App() {
           t={t}
         />
 
-        {/* HISTORY */}
+        {/* =========================
+            POSTURE HISTORY
+        ========================= */}
 
         <PostureHistory
           history={history}

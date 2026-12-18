@@ -3,61 +3,302 @@
 .pomo {
   background: var(--card-color);
   color: var(--text-color);
+
   border: 1px solid var(--border-color);
   border-radius: 24px;
+
   padding: clamp(16px, 2vw, 24px);
-  box-shadow: 0 8px 30px #0f172a0d;
+
+  box-shadow: var(--shadow);
+
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  min-width: 0;
 }
 
-.pomo small {
+/* ===================================
+   COLOR MODES
+=================================== */
+
+.pomo-focus {
+  --pomo-color: #2563eb;
+  --pomo-light: #eff6ff;
+  --pomo-track: #dbeafe;
+  --pomo-glow: rgba(37, 99, 235, 0.18);
+}
+
+.pomo-break {
+  --pomo-color: #059669;
+  --pomo-light: #ecfdf5;
+  --pomo-track: #a7f3d0;
+  --pomo-glow: rgba(16, 185, 129, 0.2);
+}
+
+.pomo-away {
+  --pomo-color: #d97706;
+  --pomo-light: #fffbeb;
+  --pomo-track: #fde68a;
+  --pomo-glow: rgba(245, 158, 11, 0.2);
+}
+
+/* ===================================
+   DARK MODE
+=================================== */
+
+[data-theme="dark"] .pomo-focus {
+  --pomo-color: #60a5fa;
+  --pomo-light: #14294b;
+  --pomo-track: #263e63;
+  --pomo-glow: rgba(96, 165, 250, 0.25);
+}
+
+[data-theme="dark"] .pomo-break {
+  --pomo-color: #34d399;
+  --pomo-light: #10352e;
+  --pomo-track: #185646;
+  --pomo-glow: rgba(52, 211, 153, 0.25);
+}
+
+[data-theme="dark"] .pomo-away {
+  --pomo-color: #fbbf24;
+  --pomo-light: #382b18;
+  --pomo-track: #62491e;
+  --pomo-glow: rgba(251, 191, 36, 0.25);
+}
+
+/* ===================================
+   HEADER
+=================================== */
+
+.pomo .card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pomo .card-title h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* COMPLETED SESSIONS */
+
+.pomo-completed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
   margin-left: auto;
-  color: var(--secondary-text);
+
+  background: #fef3c7;
+  color: #92400e;
+
+  padding: 7px 11px;
+
+  border-radius: 30px;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
 }
 
-
-.pomo-face {
-  text-align: center;
-  padding: 18px;
-  background: var(--secondary-bg);
-  color: var(--primary-color);
-  border-radius: 18px;
+.pomo .pomo-completed svg {
+  color: #d97706;
 }
 
-.pomo-face.resting {
-  color: #047857;
+[data-theme="dark"] .pomo-completed {
+  background: #493717;
+  color: #fde68a;
 }
 
-[data-theme="dark"] .pomo-face.resting {
-  color: #6ee7b7;
+[data-theme="dark"] .pomo-completed svg {
+  color: #fbbf24;
 }
 
-.pomo-face div {
-  font: bold 52px/1.35 system-ui;
-  font-variant-numeric: tabular-nums;
+/* ===================================
+   TIMER BACKGROUND
+=================================== */
+
+.pomo-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  padding: 12px;
+
+  background: var(--pomo-light);
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  transition: background-color 0.5s ease;
 }
 
+/* ===================================
+   CIRCULAR TIMER
+=================================== */
 
+.pomo-circle {
+  position: relative;
 
-.pomo progress {
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pomo-svg {
+  position: absolute;
+  inset: 0;
+
   width: 100%;
-  height: 9px;
-  accent-color: currentColor;
+  height: 100%;
+
+  transform: rotate(-90deg);
+
+  overflow: visible;
 }
 
+/* BACKGROUND RING */
 
+.pomo-ring-bg {
+  fill: none;
 
-.pomo p {
+  stroke: var(--pomo-track);
+  stroke-width: 11;
+
+  transition: stroke 0.4s ease;
+}
+
+/* PROGRESS RING */
+
+.pomo-ring-progress {
+  fill: none;
+
+  stroke: var(--pomo-color);
+  stroke-width: 11;
+  stroke-linecap: round;
+
+  filter:
+    drop-shadow(
+      0 0 5px var(--pomo-glow)
+    );
+
+  transition:
+    stroke-dashoffset 0.9s linear,
+    stroke 0.4s ease;
+}
+
+/* ===================================
+   TIMER CENTER
+=================================== */
+
+.pomo-center {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 5px;
+
+  pointer-events: none;
+}
+
+/* MODE ICON */
+
+.pomo-mode-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--pomo-color);
+
+  transition: color 0.4s ease;
+}
+
+/* COUNTDOWN */
+
+.pomo-countdown {
+  font-size: clamp(32px, 3.5vw, 44px);
+
+  font-weight: 800;
+  line-height: 1.2;
+
+  letter-spacing: -1.8px;
+
+  font-variant-numeric: tabular-nums;
+
+  color: var(--text-color);
+
+  transition: color 0.3s ease;
+}
+
+/* MODE LABEL */
+
+.pomo-mode-label {
+  color: var(--pomo-color);
+
+  font-size: 14px;
+  font-weight: 650;
+
+  letter-spacing: 0.3px;
+
+  transition: color 0.4s ease;
+}
+
+/* ===================================
+   STATUS MESSAGE
+=================================== */
+
+.pomo .pomo-message {
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 12px 0;
+
   font-size: 14px;
   line-height: 1.5;
-  margin: 14px 0;
+
   color: var(--secondary-text);
+
+  text-align: center;
 }
 
+/* AWAY MESSAGE */
 
+.pomo-away .pomo-message {
+  color: var(--pomo-color);
+  font-weight: 600;
+}
+
+/* ===================================
+   BUTTONS
+=================================== */
 
 .pomo-actions {
   display: flex;
-  gap: 10px;
+
+  gap: 12px;
+
   flex-wrap: wrap;
 }
 
@@ -65,24 +306,173 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  background: var(--secondary-bg);
-  color: inherit;
-  border: 0;
-  border-radius: 12px;
+
+  gap: 8px;
+
   flex: 1 0 108px;
+
+  padding: 14px 8px;
+
+  border: none;
+  border-radius: 14px;
+
+  font-size: 14px;
+  font-weight: 650;
+
   cursor: pointer;
-  font-weight: 600;
-  padding: 13px 6px;
-  transition: 0.25s;
+
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
 }
 
-.pomo-actions button:first-child {
-  background: #2563eb;
+/* START BUTTON */
+
+.app .pomo-focus .pomo-actions button:first-child {
+  background: linear-gradient(
+    115deg,
+    #2563eb,
+    #4f46e5
+  );
+
   color: white;
+
+  box-shadow:
+    0 5px 15px rgba(37, 99, 235, 0.22);
 }
 
-.pomo-actions button:hover {
-  filter: brightness(0.93);
-  transform: translateY(-2px);
+/* BREAK BUTTON */
+
+.app .pomo-break .pomo-actions button:first-child {
+  background: linear-gradient(
+    115deg,
+    #059669,
+    #047857
+  );
+
+  color: white;
+
+  box-shadow:
+    0 5px 15px rgba(16, 185, 129, 0.2);
+}
+
+/* AWAY BUTTON */
+
+.app .pomo-away .pomo-actions button:first-child {
+  background: linear-gradient(
+    115deg,
+    #c2410c,
+    #b45309
+  );
+
+  color: white;
+
+  box-shadow:
+    0 5px 15px rgba(245, 158, 11, 0.2);
+}
+
+/* RESET BUTTON */
+
+.pomo-actions .pomo-reset-btn {
+  background: var(--secondary-bg);
+  color: var(--text-color);
+
+  border: 1px solid var(--border-color);
+}
+
+.pomo-reset-btn svg {
+  transition: transform 0.4s ease;
+}
+
+/* ===================================
+   HOVER EFFECTS
+=================================== */
+
+@media (hover: hover) {
+  .pomo-actions button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  .pomo-reset-btn:hover svg {
+    transform: rotate(-90deg);
+  }
+}
+
+.pomo-actions button:active {
+  transform: scale(0.96);
+}
+
+/* ===================================
+   ANIMATION
+=================================== */
+
+.pomo-animated {
+  animation: pomoPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pomoPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ===================================
+   RESPONSIVE
+=================================== */
+
+@media (max-width: 850px) {
+  .pomo-circle {
+    width: min(100%, 260px);
+  }
+
+  .pomo-countdown {
+    font-size: 46px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pomo-circle {
+    width: min(100%, 220px);
+  }
+
+  .pomo-countdown {
+    font-size: 38px;
+  }
+
+  .pomo-display {
+    padding: 8px;
+  }
+
+  .pomo-completed {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+
+  .pomo-actions button {
+    font-size: 13px;
+  }
+
+  .pomo .pomo-message {
+    font-size: 13px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .pomo-animated {
+    animation: none;
+  }
+
+  .pomo-ring-progress {
+    transition: none;
+  }
 }

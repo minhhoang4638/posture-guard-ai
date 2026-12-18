@@ -874,3 +874,985 @@ footer {
 .clear-calibration-btn:hover {
   color: #dc2626;
 }
+
+/* ===================================
+   POSTUREGUARD AI - UI UPGRADE
+=================================== */
+
+.app {
+  --gap: clamp(14px, 1.6vw, 22px);
+}
+
+/* ===================================
+   HEADER
+=================================== */
+
+.app .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  padding: 15px 18px;
+  margin-inline: -18px;
+
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+
+  border-radius: 0 0 20px 20px;
+
+  transition: all 0.3s ease;
+}
+
+.logo-icon {
+  border-radius: 15px;
+  transition: transform 0.3s ease;
+}
+
+.logo-icon:hover {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+/* ===================================
+   HERO SECTION
+=================================== */
+
+.hero {
+  padding: clamp(28px, 3vw, 46px) 0;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.13;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+
+.hero p {
+  max-width: 680px;
+  margin: 13px auto 0;
+  font-size: 16px;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+/* ===================================
+   DASHBOARD
+=================================== */
+
+.dashboard,
+.sidebar {
+  gap: var(--gap);
+}
+
+/* ===================================
+   STATISTICS
+=================================== */
+
+.stats-grid {
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+
+.stat-card {
+  display: grid;
+
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+
+  gap: 4px 14px;
+  align-content: center;
+
+  position: relative;
+
+  padding: 22px 18px;
+  min-height: 126px;
+
+  border-radius: 20px;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.stat-icon {
+  grid-row: 1 / 3;
+  align-self: center;
+
+  width: 44px;
+  height: 44px;
+
+  font-size: 21px;
+  margin: 0;
+
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.1);
+}
+
+.stat-card p {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.stat-card h2 {
+  font-size: clamp(25px, 2.2vw, 31px);
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* SCORE BAR */
+
+.stat-card .score-bar {
+  position: absolute;
+
+  inset: auto 18px 12px;
+
+  width: auto;
+  height: 4px;
+
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.score-progress {
+  transition: width 0.5s ease;
+}
+
+/* ===================================
+   DASHBOARD CARDS
+=================================== */
+
+.app .pomo,
+.app .camera-card,
+.app .tips-card,
+.app .status-card,
+.app .chart-card,
+.app .history-card {
+  border-radius: 22px;
+
+  padding: clamp(16px, 1.8vw, 24px);
+
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.card-title {
+  margin-bottom: 16px;
+}
+
+.card-title h3 {
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+/* ===================================
+   CAMERA MONITORING
+=================================== */
+
+.camera-box {
+  isolation: isolate;
+  border-radius: 18px;
+}
+
+.camera-overlay {
+  transition: background 0.3s ease;
+}
+
+/* AI SCANNER CORNERS */
+
+.camera-overlay::before {
+  content: "";
+
+  position: absolute;
+  inset: 16px;
+
+  pointer-events: none;
+
+  --edge: linear-gradient(#84b6ff80 0 0);
+
+  background:
+    var(--edge) left top,
+    var(--edge) right top,
+    var(--edge) left bottom,
+    var(--edge) right bottom,
+    var(--edge) left top,
+    var(--edge) right top,
+    var(--edge) left bottom,
+    var(--edge) right bottom;
+
+  background-repeat: no-repeat;
+
+  background-size:
+    22px 2px,
+    22px 2px,
+    22px 2px,
+    22px 2px,
+    2px 22px,
+    2px 22px,
+    2px 22px,
+    2px 22px;
+}
+
+/* ===================================
+   LIVE BADGE
+=================================== */
+
+.live-badge {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+
+  letter-spacing: 0.8px;
+}
+
+/* ===================================
+   BUTTONS
+=================================== */
+
+.control-btn,
+.voice-btn,
+.reset-btn,
+.save-btn,
+.calibration-btn,
+.clear-btn {
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.control-btn:active,
+.voice-btn:active,
+.reset-btn:active,
+.save-btn:active,
+.calibration-btn:active {
+  transform: scale(0.98);
+}
+
+/* ===================================
+   POMODORO
+=================================== */
+
+.app .pomo-face {
+  padding: 20px 16px;
+  border-radius: 18px;
+}
+
+.app .pomo-face div {
+  letter-spacing: -0.045em;
+}
+
+.app .pomo progress {
+  display: block;
+
+  width: 100%;
+  height: 6px;
+
+  margin-top: 10px;
+
+  appearance: none;
+  border: none;
+
+  color: inherit;
+  border-radius: 10px;
+}
+
+.app .pomo progress::-webkit-progress-bar {
+  background: var(--border-color);
+  border-radius: 10px;
+}
+
+.app .pomo progress::-webkit-progress-value {
+  background: currentColor;
+  border-radius: 10px;
+}
+
+.app .pomo progress::-moz-progress-bar {
+  background: currentColor;
+  border-radius: 10px;
+}
+
+/* ===================================
+   CURRENT STATUS
+=================================== */
+
+.status-content {
+  border-radius: 20px;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.status-content h2 {
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+/* ===================================
+   HISTORY AND CHART
+=================================== */
+
+.history-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.history-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.chart-track,
+.chart-bar {
+  border-radius: 10px 10px 4px 4px;
+}
+
+.chart-track {
+  max-width: 54px;
+}
+
+.chart-bar {
+  transition:
+    height 0.5s ease,
+    filter 0.25s ease;
+}
+
+.chart-bar:hover {
+  filter: brightness(1.1);
+}
+
+/* ===================================
+   RESPONSIVE
+=================================== */
+
+@media (max-width: 980px) {
+  .app .stats-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    min-height: 104px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app .header {
+    margin: 0 -12px;
+    padding: 12px;
+  }
+
+  .app .stats-grid {
+    gap: 10px;
+  }
+
+  .app .stat-card {
+    display: flex;
+    flex-direction: column;
+
+    padding: 14px 12px 20px;
+  }
+
+  .stat-icon {
+    align-self: start;
+
+    width: 34px;
+    height: 34px;
+
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .score-bar {
+    inset-inline: 12px;
+  }
+
+  .stat-card h2 {
+    font-size: 24px;
+  }
+
+  .hero p {
+    font-size: 14px;
+  }
+
+  .camera-overlay::before {
+    inset: 8px;
+
+    background-size:
+      12px 1px,
+      12px 1px,
+      12px 1px,
+      12px 1px,
+      1px 12px,
+      1px 12px,
+      1px 12px,
+      1px 12px;
+  }
+
+  .camera-overlay h3 {
+    font-size: 16px;
+  }
+
+  .camera-overlay p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px),
+       (max-height: 520px) {
+  .app .header {
+    position: static;
+    gap: 10px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}/* ===================================
+   AI CAMERA MONITORING
+=================================== */
+
+.ai-camera {
+  position: relative;
+
+  isolation: isolate;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+
+  background: #081225;
+
+  box-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.12);
+}
+
+/* Tắt khung góc cũ */
+
+.ai-camera .camera-overlay::before {
+  content: none;
+}
+
+/* ===================================
+   CAMERA BACKGROUND
+=================================== */
+
+.app .ai-camera .camera-overlay {
+  background:
+    radial-gradient(
+      ellipse at center,
+      #19335b 0%,
+      #101f39 45%,
+      #081225 100%
+    );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  gap: 15px;
+
+  padding: 24px;
+
+  text-align: center;
+
+  animation: cameraFade 0.4s ease;
+}
+
+/* ===================================
+   GRID BACKGROUND
+=================================== */
+
+.camera-grid {
+  position: absolute;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(147, 197, 253, 0.045) 1px,
+      transparent 1px
+    ),
+
+    linear-gradient(
+      90deg,
+      rgba(147, 197, 253, 0.045) 1px,
+      transparent 1px
+    );
+
+  background-size: 32px 32px;
+
+  pointer-events: none;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black 20%,
+    transparent 85%
+  );
+}
+
+/* ===================================
+   AI CAMERA FRAME
+=================================== */
+
+.ai-frame {
+  position: absolute;
+
+  inset: 18px;
+
+  z-index: 5;
+
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+
+  width: 28px;
+  height: 28px;
+
+  border-color: #60a5fa;
+
+  border-style: solid;
+  border-width: 0;
+
+  opacity: 0.8;
+
+  filter:
+    drop-shadow(
+      0 0 5px rgba(96, 165, 250, 0.4)
+    );
+}
+
+.top-left {
+  top: 0;
+  left: 0;
+
+  border-top-width: 2px;
+  border-left-width: 2px;
+
+  border-top-left-radius: 9px;
+}
+
+.top-right {
+  top: 0;
+  right: 0;
+
+  border-top-width: 2px;
+  border-right-width: 2px;
+
+  border-top-right-radius: 9px;
+}
+
+.bottom-left {
+  bottom: 0;
+  left: 0;
+
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+
+  border-bottom-left-radius: 9px;
+}
+
+.bottom-right {
+  bottom: 0;
+  right: 0;
+
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+
+  border-bottom-right-radius: 9px;
+}
+
+/* ===================================
+   CAMERA OFF ICON
+=================================== */
+
+.camera-icon-wrapper {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 88px;
+  height: 88px;
+
+  border-radius: 50%;
+
+  background: rgba(59, 130, 246, 0.13);
+
+  border: 1px solid rgba(96, 165, 250, 0.3);
+
+  box-shadow:
+    0 0 40px rgba(59, 130, 246, 0.15),
+    inset 0 0 20px rgba(59, 130, 246, 0.08);
+
+  animation: cameraGlow 4s ease-in-out infinite;
+}
+
+.camera-icon-wrapper::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -9px;
+
+  border-radius: 50%;
+
+  border: 1px solid rgba(147, 197, 253, 0.12);
+
+  pointer-events: none;
+}
+
+.camera-icon-wrapper svg {
+  color: #93c5fd;
+}
+
+/* CAMERA TEXT */
+
+.ai-camera .camera-overlay h3 {
+  position: relative;
+
+  margin-top: 8px;
+
+  color: #ffffff;
+
+  font-size: 21px;
+  font-weight: 700;
+
+  letter-spacing: -0.4px;
+}
+
+.ai-camera .camera-overlay p {
+  position: relative;
+
+  color: #b6c8e2;
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ===================================
+   AI LOADING SCANNER
+=================================== */
+
+.ai-scanner {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 90px;
+  height: 90px;
+
+  border-radius: 22px;
+
+  background: rgba(37, 99, 235, 0.12);
+
+  border: 1px solid rgba(96, 165, 250, 0.3);
+
+  overflow: hidden;
+}
+
+.ai-scanner svg {
+  color: #93c5fd;
+}
+
+/* SCANNING LINE */
+
+.ai-scan-line {
+  position: absolute;
+
+  top: 8%;
+  left: 10%;
+
+  width: 80%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #60a5fa,
+    #bfdbfe,
+    #60a5fa,
+    transparent
+  );
+
+  box-shadow:
+    0 0 14px #60a5fa;
+
+  animation:
+    aiScanning 1.8s ease-in-out infinite alternate;
+}
+
+/* LOADING BAR */
+
+.ai-loading-track {
+  position: relative;
+
+  width: 150px;
+  height: 5px;
+
+  border-radius: 20px;
+
+  background: rgba(148, 163, 184, 0.2);
+
+  overflow: hidden;
+}
+
+.ai-loading-progress {
+  position: absolute;
+
+  width: 45%;
+  height: 100%;
+
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #3b82f6,
+    #93c5fd
+  );
+
+  animation:
+    aiLoading 1.5s ease-in-out infinite;
+}
+
+/* ===================================
+   CAMERA ERROR
+=================================== */
+
+.camera-error-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 78px;
+  height: 78px;
+
+  border-radius: 50%;
+
+  background: rgba(244, 63, 94, 0.13);
+
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.camera-error-icon svg {
+  color: #fb7185;
+}
+
+.ai-camera .camera-error p {
+  color: #fda4af;
+
+  font-weight: 600;
+}
+
+/* ===================================
+   MODERN LIVE BADGE
+=================================== */
+
+.ai-camera .live-badge {
+  position: absolute;
+
+  top: 30px;
+  left: 30px;
+
+  z-index: 6;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 8px 14px;
+
+  background: rgba(8, 18, 37, 0.75);
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  border-radius: 30px;
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* LIVE DOT */
+
+.ai-camera .live-dot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #fb4d65;
+
+  box-shadow:
+    0 0 10px rgba(251, 77, 101, 0.8);
+
+  animation:
+    livePulse 1.8s ease-in-out infinite;
+}
+
+/* ===================================
+   ANIMATIONS
+=================================== */
+
+@keyframes cameraFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cameraGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 25px rgba(59, 130, 246, 0.12);
+  }
+
+  50% {
+    box-shadow:
+      0 0 48px rgba(59, 130, 246, 0.28);
+  }
+}
+
+@keyframes aiScanning {
+  from {
+    top: 10%;
+  }
+
+  to {
+    top: 90%;
+  }
+}
+
+@keyframes aiLoading {
+  from {
+    left: -45%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ===================================
+   RESPONSIVE
+=================================== */
+
+@media (max-width: 600px) {
+
+  .ai-frame {
+    inset: 12px;
+  }
+
+  .corner {
+    width: 18px;
+    height: 18px;
+  }
+
+  .app .ai-camera .camera-overlay {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .camera-icon-wrapper {
+    width: 58px;
+    height: 58px;
+  }
+
+  .camera-icon-wrapper svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ai-camera .camera-overlay h3 {
+    font-size: 16px;
+    margin-top: 4px;
+  }
+
+  .ai-camera .camera-overlay p {
+    font-size: 12px;
+  }
+
+  .ai-scanner {
+    width: 58px;
+    height: 58px;
+  }
+
+  .ai-scanner svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ai-camera .live-badge {
+    top: 20px;
+    left: 20px;
+
+    padding: 6px 10px;
+
+    font-size: 10px;
+  }
+
+  .camera-error-icon {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-icon-wrapper,
+  .ai-scan-line,
+  .ai-loading-progress,
+  .ai-camera .live-dot,
+  .ai-camera .camera-overlay {
+    animation: none;
+  }
+}

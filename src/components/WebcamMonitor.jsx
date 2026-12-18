@@ -9,9 +9,14 @@ import {
 } from "@mediapipe/tasks-vision";
 
 import { analyzePosture } from "../utils/postureMath";
+
 import { drawSkeleton } from "../utils/drawSkeleton";
 
-import { CameraOff } from "lucide-react";
+import {
+  CameraOff,
+  ScanFace,
+  AlertTriangle,
+} from "lucide-react";
 
 import { translations } from "../utils/translations";
 
@@ -53,11 +58,15 @@ export default function WebcamMonitor({
     if (!isRunning) return;
 
     let stream = null;
+
     let landmarker = null;
+
     let animationId = null;
+
     let cancelled = false;
 
     let lastTime = -Infinity;
+
     let lastVideoTime = -1;
 
     const video = videoRef.current;
@@ -300,7 +309,7 @@ export default function WebcamMonitor({
           );
         }
 
-        // Ưu tiên GPU, chuyển sang CPU nếu lỗi
+        // GPU AND CPU FALLBACK
 
         try {
           landmarker = await createModel("GPU");
@@ -387,7 +396,7 @@ export default function WebcamMonitor({
   // =========================
 
   return (
-    <div className="camera-box">
+    <div className="camera-box ai-camera">
 
       {/* CAMERA VIDEO */}
 
@@ -406,56 +415,128 @@ export default function WebcamMonitor({
         className="camera-canvas"
       />
 
+      {/* AI FRAME CORNERS */}
+
+      <div
+        className="ai-frame"
+        aria-hidden="true"
+      >
+        <span className="corner top-left" />
+
+        <span className="corner top-right" />
+
+        <span className="corner bottom-left" />
+
+        <span className="corner bottom-right" />
+      </div>
+
       {/* CAMERA OFF */}
 
       {!isRunning && (
-        <div className="camera-overlay">
 
-          <CameraOff size={54} />
+        <div className="camera-overlay camera-idle">
+
+          <div
+            className="camera-grid"
+            aria-hidden="true"
+          />
+
+          <div className="camera-icon-wrapper">
+
+            <CameraOff
+              size={40}
+              strokeWidth={1.6}
+            />
+
+          </div>
 
           <h3>{t.cameraOff}</h3>
 
           <p>{t.cameraHint}</p>
 
         </div>
+
       )}
 
       {/* LOADING AI */}
 
       {isRunning && loading && (
-        <div className="camera-overlay">
 
-          <div className="spinner"></div>
+        <div
+          className="camera-overlay camera-loading"
+          role="status"
+        >
+
+          <div
+            className="camera-grid"
+            aria-hidden="true"
+          />
+
+          <div className="ai-scanner">
+
+            <ScanFace
+              size={54}
+              strokeWidth={1.5}
+            />
+
+            <div
+              className="ai-scan-line"
+              aria-hidden="true"
+            />
+
+          </div>
 
           <p>{t.loading}</p>
 
+          <div
+            className="ai-loading-track"
+            aria-hidden="true"
+          >
+            <div className="ai-loading-progress" />
+          </div>
+
         </div>
+
       )}
 
       {/* CAMERA ERROR */}
 
       {isRunning && error && (
-        <div className="camera-overlay">
 
-          <CameraOff size={48} />
+        <div
+          className="camera-overlay camera-error"
+          role="alert"
+        >
+
+          <div className="camera-error-icon">
+
+            <AlertTriangle
+              size={38}
+              strokeWidth={1.8}
+            />
+
+          </div>
 
           <p>{t[error] || t.aiError}</p>
 
         </div>
+
       )}
 
       {/* LIVE BADGE */}
 
       {isRunning && !loading && !error && (
+
         <div className="live-badge">
 
-          <span></span>
+          <span className="live-dot" />
 
           {language === "vi"
             ? "TRỰC TIẾP"
             : "LIVE"}
 
         </div>
+
       )}
 
     </div>

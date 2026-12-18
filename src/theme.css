@@ -395,3 +395,272 @@ footer {
     height: 32px;
   }
 }
+
+/* ===================================
+   POSTUREGUARD AI - MODERN THEME
+=================================== */
+
+/* LIGHT MODE */
+
+:root {
+  --bg-color: #f5f8ff;
+  --card-color: #ffffff;
+  --text-color: #13213e;
+  --secondary-text: #506380;
+  --border-color: #dfe7f3;
+  --primary-color: #2358d9;
+  --secondary-bg: #edf3ff;
+
+  --glass: #f5f8ffdf;
+  --glow: #bfdbfe80;
+  --lavender: #ddd6fe60;
+
+  --heading: linear-gradient(
+    105deg,
+    #135cd4 15%,
+    #5945cc 90%
+  );
+
+  --shadow:
+    0 3px 6px #172b5004,
+    0 12px 30px #2039620a;
+}
+
+/* DARK MODE */
+
+[data-theme="dark"] {
+  --bg-color: #0a1223;
+  --card-color: #131f35;
+  --secondary-bg: #1d2d49;
+  --text-color: #f4f7ff;
+  --secondary-text: #b3c4df;
+  --border-color: #293b59;
+  --primary-color: #89baff;
+
+  --glass: #0a1223e6;
+  --glow: #16459155;
+  --lavender: #49378840;
+
+  --heading: linear-gradient(
+    105deg,
+    #77c7ff,
+    #b2a3ff
+  );
+
+  --shadow:
+    0 12px 28px #02081730;
+}
+
+/* ===================================
+   BACKGROUND GRADIENT
+=================================== */
+
+body {
+  background:
+    radial-gradient(
+      ellipse 48% 540px at 15% 0%,
+      var(--glow),
+      transparent
+    ),
+
+    radial-gradient(
+      ellipse 48% 510px at 89% 100px,
+      var(--lavender),
+      transparent
+    ),
+
+    var(--bg-color);
+
+  color: var(--text-color);
+
+  min-height: 100vh;
+}
+
+
+
+.app .header {
+  background: var(--glass);
+
+  border-bottom:
+    1px solid var(--border-color);
+}
+
+
+
+.logo-icon,
+.start,
+.app .pomo-actions button:first-child,
+.language-switch button.language-active {
+  background: linear-gradient(
+    115deg,
+    #155bdb,
+    #5046d5
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 12px #285ce124;
+}
+
+
+
+@supports (background-clip: text) {
+  .hero h1 span {
+    background: var(--heading);
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
+  }
+}
+
+
+
+.app .stat-card,
+.app .pomo,
+.app .camera-card,
+.app .tips-card,
+.app .status-card,
+.app .chart-card,
+.app .history-card {
+  background: var(--card-color);
+
+  border: 1px solid var(--border-color);
+
+  box-shadow: var(--shadow);
+}
+
+
+
+:root:not([data-theme="dark"])
+.stat-card .green-text {
+  color: #08794d;
+}
+
+:root:not([data-theme="dark"])
+.stat-card .red-text {
+  color: #c83347;
+}
+
+:root:not([data-theme="dark"])
+.stat-card .purple-text {
+  color: #7c3aed;
+}
+
+[data-theme="dark"] .green-text {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .red-text {
+  color: #fb7185;
+}
+
+[data-theme="dark"] .purple-text {
+  color: #c4b5fd;
+}
+
+
+
+.app .camera-overlay {
+  color: #bdcce3;
+
+  background: radial-gradient(
+    ellipse at center,
+    #1e3455,
+    #0b162b 80%
+  );
+}
+
+.camera-overlay svg {
+  color: #94baff;
+}
+
+.camera-overlay h3 {
+  color: #ffffff;
+}
+
+
+
+.app .pomo-face:not(.resting) {
+  color: var(--primary-color);
+
+  background: linear-gradient(
+    130deg,
+    var(--secondary-bg),
+    var(--lavender)
+  );
+}
+
+.app .pomo-face.resting {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+[data-theme="dark"] .pomo-face.resting {
+  background: #103d36;
+  color: #6ee7b7;
+}
+
+
+
+.score-progress {
+  background: linear-gradient(
+    90deg,
+    #8054ee,
+    #aa74fc
+  );
+}
+
+
+
+.app button:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.app button:disabled {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .app .stat-card:hover {
+    transform: translateY(-3px);
+
+    border-color: var(--primary-color);
+
+    box-shadow:
+      0 14px 28px #254cb416;
+  }
+
+  .app .start:hover,
+  .app .pomo-actions button:first-child:hover {
+    filter: brightness(1.08);
+  }
+
+  .app .camera-card:hover,
+  .app .pomo:hover,
+  .app .status-card:hover,
+  .app .tips-card:hover {
+    box-shadow:
+      0 12px 32px rgba(37, 99, 235, 0.09);
+  }
+
+  .app .voice-btn:not(:disabled):hover,
+  .app .save-btn:not(:disabled):hover,
+  .app .calibration-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* ===================================
+   ACCESSIBILITY
+=================================== */
+
+@media (forced-colors: active) {
+  .hero h1 span {
+    background: none;
+    color: CanvasText;
+  }
+}
