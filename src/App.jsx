@@ -19,7 +19,7 @@ import PostureHistory from "./components/PostureHistory";
 
 import { translations } from "./utils/translations";
 import { speakAlert } from "./utils/voiceAlert";
-
+import PomodoroTimer from "./components/PomodoroTimer";
 import {
   getHistory,
   saveHistory,
@@ -764,7 +764,13 @@ export default function App() {
           {/* SIDEBAR */}
 
           <aside className="sidebar">
-
+             <PomodoroTimer
+  language={language}
+  camera={isRunning}
+  posture={posture}
+  voice={voiceEnabled}
+  calibrating={isCalibrating}
+/>
             <section className="status-card">
 
               <div className="card-title">

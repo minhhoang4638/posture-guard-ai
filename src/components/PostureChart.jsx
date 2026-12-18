@@ -7,15 +7,11 @@ export default function PostureChart({
   language = "vi",
 }) {
 
-  // =========================
-  // LANGUAGE
-  // =========================
+  
 
   const t = translations[language];
 
-  // =========================
-  // RECENT HISTORY
-  // =========================
+  
 
   const recentHistory = history.slice(0, 7).reverse();
 
@@ -23,9 +19,7 @@ export default function PostureChart({
     return null;
   }
 
-  // =========================
-  // AVERAGE SCORE
-  // =========================
+  
 
   const averageScore = Math.round(
     recentHistory.reduce(
@@ -34,9 +28,7 @@ export default function PostureChart({
     ) / recentHistory.length
   );
 
-  // =========================
-  // USER INTERFACE
-  // =========================
+ 
 
   return (
     <section className="chart-card">

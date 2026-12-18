@@ -5,17 +5,16 @@ export function drawSkeleton(
   landmarks,
   status
 ) {
-  // Màu mặc định
+  
   let color = "#3b82f6";
 
-  // Chọn màu dựa trên tư thế
   if (status === "good") {
     color = "#22c55e";
   } else if (status !== "unknown") {
     color = "#ef4444";
   }
 
-  // Vẽ đường nối giữa các điểm
+
   drawingUtils.drawConnectors(
     landmarks,
     PoseLandmarker.POSE_CONNECTIONS,
@@ -25,7 +24,7 @@ export function drawSkeleton(
     }
   );
 
-  // Vẽ các điểm trên cơ thể
+
   drawingUtils.drawLandmarks(
     landmarks,
     {

@@ -17,13 +17,12 @@ export function analyzePosture(landmarks, baseline = null) {
 
   const { shoulderWidth, shoulderTilt, headDistance } = metrics;
 
-  // Ngưỡng mặc định
+  
   let widthLimit = 0.55;
   let tiltLimit = 0.06;
   let headLimit = 0.18;
   let referenceTilt = 0;
 
-  // Ngưỡng cá nhân hóa
   if (
     baseline &&
     Number.isFinite(baseline.shoulderWidth) &&
@@ -41,7 +40,7 @@ export function analyzePosture(landmarks, baseline = null) {
     referenceTilt = baseline.shoulderTilt;
   }
 
-  // Kiểm tra khoảng cách
+  
   if (shoulderWidth > widthLimit) {
     return {
       status: "too_close",
@@ -50,7 +49,7 @@ export function analyzePosture(landmarks, baseline = null) {
     };
   }
 
-  // Kiểm tra độ nghiêng vai
+  
   if (Math.abs(shoulderTilt - referenceTilt) > tiltLimit) {
     return {
       status: "tilted",
@@ -59,7 +58,7 @@ export function analyzePosture(landmarks, baseline = null) {
     };
   }
 
-  // Kiểm tra cúi đầu
+  
   if (headDistance < headLimit) {
     return {
       status: "slouching",
